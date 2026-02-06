@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피첵 메이커 | Pcheck Maker</title>
+    <meta name="description" content="강의자료 요약 및 기출문제 분류 도구">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <h1>피첵 메이커</h1>
+            </div>
+            <p class="tagline">강의자료 요약 & 기출문제 분류 도구</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="pcheck">
+                <span class="tab-icon">📝</span>
+                피첵 제작
+            </button>
+            <button class="tab-btn" data-tab="archive">
+                <span class="tab-icon">📚</span>
+                기출 아카이브
+            </button>
+            <button class="tab-btn" data-tab="classify">
+                <span class="tab-icon">📊</span>
+                기출문제 분류
+            </button>
+        </nav>
+
+        <!-- Tab Contents -->
+        <main class="main-content">
+            <!-- Tab 1: 피첵 제작 -->
+            <section id="pcheck-tab" class="tab-content active">
+                <div class="upload-section">
+                    <h2>📄 파일 업로드</h2>
+
+                    <div class="upload-grid">
+                        <!-- 강의자료 업로드 -->
+                        <div class="upload-card" id="lecture-upload">
+                            <div class="upload-icon">📖</div>
+                            <h3>강의자료</h3>
+                            <p>PDF 파일을 드래그하거나 클릭하세요</p>
+                            <input type="file" id="lecture-file" accept=".pdf" hidden>
+                            <div class="file-info" id="lecture-info"></div>
+                        </div>
+
+                        <!-- 기출문제 업로드 -->
+                        <div class="upload-card" id="exam-upload">
+                            <div class="upload-icon">📋</div>
+                            <h3>기출문제</h3>
+                            <p>PDF 파일을 드래그하거나 클릭하세요</p>
+                            <input type="file" id="exam-file" accept=".pdf" hidden>
+                            <div class="file-info" id="exam-info"></div>
+                        </div>
+                    </div>
+
+                    <button id="generate-pcheck" class="primary-btn" disabled>
+                        <span class="btn-icon">✨</span>
+                        피첵 생성하기
+                    </button>
+                </div>
+
+                <!-- 미리보기 영역 -->
+                <div class="preview-section" id="pcheck-preview" hidden>
+                    <h2>👀 미리보기</h2>
+                    <div class="preview-container">
+                        <div id="preview-content"></div>
+                    </div>
+                    <button id="download-pcheck" class="secondary-btn">
+                        <span class="btn-icon">📥</span>
+                        PDF 다운로드
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab 2: 기출 아카이브 -->
+            <section id="archive-tab" class="tab-content">
+                <div class="archive-header">
+                    <h2>📚 기출문제 아카이브</h2>
+
+                    <div class="archive-filters">
+                        <div class="filter-group">
+                            <label for="subject-select">과목</label>
+                            <select id="subject-select">
+                                <option value="">과목 선택...</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="exam-select">시험</label>
+                            <select id="exam-select">
+                                <option value="">시험 선택...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="archive-content">
+                    <!-- 왼쪽: 단원 목록 -->
+                    <aside class="chapter-sidebar">
+                        <h3>📖 단원 목록</h3>
+                        <div id="chapter-list" class="chapter-list">
+                            <p class="placeholder">과목을 선택하세요</p>
+                        </div>
+                    </aside>
+
+                    <!-- 오른쪽: 문제 표시 -->
+                    <div class="question-display">
+                        <h3 id="question-header">📝 문제</h3>
+                        <div id="question-list" class="question-list">
+                            <p class="placeholder">단원을 선택하면 문제가 표시됩니다</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 문제 업로드 버튼 -->
+                <div class="archive-actions">
+                    <button id="upload-exam-btn" class="secondary-btn">
+                        <span class="btn-icon">📤</span>
+                        기출문제 업로드
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab 3: 기출문제 분류 -->
+            <section id="classify-tab" class="tab-content">
+                <div class="upload-section">
+                    <h2>📁 기출문제 파일 업로드</h2>
+                    <p class="hint">파일명 형식: <code>14주차 신경계(석대현).pdf</code></p>
+
+                    <div class="upload-card large" id="multi-exam-upload">
+                        <div class="upload-icon">📚</div>
+                        <h3>기출문제 파일들</h3>
+                        <p>여러 파일을 한번에 드래그하거나 클릭하세요</p>
+                        <input type="file" id="multi-exam-files" accept=".pdf" multiple hidden>
+                        <div class="file-list" id="multi-exam-list"></div>
+                    </div>
+
+                    <button id="classify-exams" class="primary-btn" disabled>
+                        <span class="btn-icon">🔍</span>
+                        분류하기
+                    </button>
+                </div>
+
+                <!-- 분류 결과 -->
+                <div class="result-section" id="classify-result" hidden>
+                    <h2>📊 분류 결과</h2>
+
+                    <div class="filter-bar">
+                        <label>교수님 필터:</label>
+                        <select id="professor-filter">
+                            <option value="all">전체</option>
+                        </select>
+                    </div>
+
+                    <div class="result-table-container">
+                        <table id="classify-table">
+                            <thead>
+                                <tr>
+                                    <th>주차</th>
+                                    <th>단원</th>
+                                    <th>교수님</th>
+                                    <th>출제내용</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <button id="export-classify" class="secondary-btn">
+                        <span class="btn-icon">📥</span>
+                        결과 내보내기
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 피첵 메이커 | Made with ❤️</p>
+        </footer>
+
+        <!-- 기출문제 업로드 모달 -->
+        <div class="modal-overlay" id="upload-modal" hidden>
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>📤 기출문제 업로드</h2>
+                    <button class="modal-close" id="close-upload-modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="upload-subject">과목</label>
+                        <select id="upload-subject" required>
+                            <option value="">과목 선택...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="upload-year">연도</label>
+                            <select id="upload-year">
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="upload-exam-type">시험</label>
+                            <select id="upload-exam-type">
+                                <option value="">시험 선택...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>PDF 파일</label>
+                        <div class="upload-card" id="modal-upload-card">
+                            <div class="upload-icon">📄</div>
+                            <p>PDF 파일을 드래그하거나 클릭</p>
+                            <input type="file" id="modal-exam-file" accept=".pdf" hidden>
+                            <div class="file-info" id="modal-file-info"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="auto-classify" checked>
+                            AI로 문제 자동 분류 및 해설 생성
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="secondary-btn" id="cancel-upload">취소</button>
+                    <button class="primary-btn" id="submit-upload" disabled>
+                        <span class="btn-icon">🚀</span>
+                        업로드
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading" hidden>
+            <div class="spinner"></div>
+            <p>처리 중...</p>
+        </div>
+    </div>
+
+    <!-- PDF.js 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <!-- pdfmake 라이브러리 (한글 폰트 지원) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+    <!-- 한글 폰트 VFS (NotoSansKR) -->
+    <script src="js/vfs_noto.js"></script>
+
+    <!-- 앱 스크립트 -->
+    <script src="js/geminiApi.js"></script>
+    <script src="js/pdfExtractor.js"></script>
+    <script src="js/pdfGenerator.js"></script>
+    <script src="js/pcheckMaker.js"></script>
+    <script src="js/examClassifier.js"></script>
+    <script src="js/archive.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
